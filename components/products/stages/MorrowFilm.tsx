@@ -1,6 +1,6 @@
 "use client";
 
-import { type CSSProperties, useEffect, useRef } from "react";
+import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 
 /*
@@ -10,11 +10,15 @@ import { cn } from "@/lib/utils";
  * transparency, the colour in the top half and the opacity as grey in the bottom half; a small
  * WebGL canvas recombines them. At rest, and with reduced motion or without WebGL, the still
  * (the film's first frame) shows. A film starts on its first frame and ends on it.
- * Files: public/morrow/films/<id>-loop.mp4, <id>-still.webp, <id>-back.webp.
+ * The still comes first: a film is only fetched once its still is showing, so a slow
+ * connection never leaves an empty card while 1.5 MB of film downloads.
+ * Files: public/morrow/films/<id>-loop.mp4, <id>-still.webp (720 x 540),
+ * <id>-thumb.webp (240 x 180) and <id>-back.webp.
  */
 
 export const filmSrc = (id: string) => `/morrow/films/${id}-loop.mp4`;
 export const stillSrc = (id: string) => `/morrow/films/${id}-still.webp`;
+export const thumbSrc = (id: string) => `/morrow/films/${id}-thumb.webp`;
 export const backSrc = (id: string) => `/morrow/films/${id}-back.webp`;
 
 const VERT = "attribute vec2 p;varying vec2 v;void main(){v=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}";
@@ -136,23 +140,52 @@ type MorrowFilmProps = {
   onEnd?: () => void;
   /** Leave the painted back out (the film over a painting of its own, on a work card). */
   bare?: boolean;
+  /** The small still, for a thumbnail that never plays. */
+  thumb?: boolean;
+  /** Fetch the still first, ahead of everything else on the page. */
+  priority?: boolean;
+  /** Called once the still is showing. */
+  onReady?: () => void;
   className?: string;
 };
 
 /** A Morrow game film: the still at rest, the film while `playing`. */
-export function MorrowFilm({ id, playing, loop = false, onEnd, bare = false, className }: MorrowFilmProps) {
+export function MorrowFilm({
+  id,
+  playing,
+  loop = false,
+  onEnd,
+  bare = false,
+  thumb = false,
+  priority = false,
+  onReady,
+  className,
+}: MorrowFilmProps) {
   const box = useRef<HTMLSpanElement>(null);
   const ended = useRef(onEnd);
+  const ready = useRef(onReady);
+  const [shown, setShown] = useState(false);
   useEffect(() => {
     ended.current = onEnd;
-  }, [onEnd]);
+    ready.current = onReady;
+  }, [onEnd, onReady]);
+
+  // A still already in the cache has loaded before React could listen for it.
+  useEffect(() => {
+    const img = box.current?.querySelector("img");
+    if (img?.complete && img.naturalWidth) setShown(true);
+  }, []);
+
+  useEffect(() => {
+    if (shown) ready.current?.();
+  }, [shown]);
 
   useEffect(() => {
     const el = box.current;
-    if (!el || !playing || reducedMotion()) return;
+    if (!el || !playing || !shown || reducedMotion()) return;
     const stop = startFilm(el, id, loop, () => ended.current?.());
     return () => stop?.();
-  }, [id, playing, loop]);
+  }, [id, playing, loop, shown]);
 
   return (
     <span
@@ -161,7 +194,16 @@ export function MorrowFilm({ id, playing, loop = false, onEnd, bare = false, cla
       style={{ "--film-back": `url(${backSrc(id)})` } as CSSProperties}
     >
       {/* eslint-disable-next-line @next/next/no-img-element -- a transparent still under the film's canvas */}
-      <img src={stillSrc(id)} alt="" aria-hidden draggable={false} decoding="async" data-film="still" />
+      <img
+        src={thumb ? thumbSrc(id) : stillSrc(id)}
+        alt=""
+        aria-hidden
+        draggable={false}
+        decoding="async"
+        fetchPriority={priority ? "high" : undefined}
+        onLoad={() => setShown(true)}
+        data-film="still"
+      />
     </span>
   );
 }

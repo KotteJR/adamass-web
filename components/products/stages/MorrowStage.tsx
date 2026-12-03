@@ -12,7 +12,7 @@ import styles from "./morrow-stage.module.css";
 
 const { games } = morrowStage;
 
-/** A film runs about 4.5 s; if one stalls, the showcase still moves on. */
+/** A film runs about 4.5 s; if one stalls, the showcase moves on, counted from when its still shows. */
 const FALLBACK_MS = 9000;
 
 function Logo() {
@@ -48,15 +48,18 @@ function Countdown() {
 export function MorrowStage({ variant }: { variant: StageVariant }) {
   const [ref, inView] = useInView<HTMLDivElement>({ rootMargin: "0px" });
   const [index, setIndex] = useState(0);
+  const [readyAt, setReadyAt] = useState(-1);
   const next = useCallback(() => setIndex((i) => (i + 1) % games.length), []);
+  const ready = useCallback(() => setReadyAt(index), [index]);
   const game = games[index];
   const sheet = variant === "sheet";
 
+  // Never move on from a card that has not shown its still yet.
   useEffect(() => {
-    if (!inView || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!inView || readyAt !== index || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const timer = window.setTimeout(next, FALLBACK_MS);
     return () => window.clearTimeout(timer);
-  }, [inView, index, next]);
+  }, [inView, index, readyAt, next]);
 
   const accent = { "--acc": game.accent, "--acc-tint": game.tint, "--acc-deep": game.deep } as CSSProperties;
 
@@ -72,7 +75,15 @@ export function MorrowStage({ variant }: { variant: StageVariant }) {
 
         <div className={styles.card} style={accent}>
           <span className={styles.art}>
-            <MorrowFilm key={game.id} id={game.id} playing={inView} onEnd={next} className={styles.film} />
+            <MorrowFilm
+              key={game.id}
+              id={game.id}
+              playing={inView}
+              onEnd={next}
+              onReady={ready}
+              priority
+              className={styles.film}
+            />
           </span>
           <span className={styles.words}>
             <span className={styles.head}>
@@ -93,7 +104,7 @@ export function MorrowStage({ variant }: { variant: StageVariant }) {
                   className={cn(styles.thumb, i === index && styles.on)}
                   style={{ "--acc": g.accent } as CSSProperties}
                 >
-                  <MorrowFilm id={g.id} playing={false} />
+                  <MorrowFilm id={g.id} playing={false} thumb />
                 </span>
               ))}
             </div>

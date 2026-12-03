@@ -52,6 +52,12 @@ const nextConfig: NextConfig = {
           { key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" },
         ],
       },
+      // The products' media (Morrow's films, Adamass Studio's wordmark) change rarely: cache them
+      // for a week instead of asking the server again on every view.
+      ...["/morrow/films/:file*", "/studio/:file*"].map((source) => ({
+        source,
+        headers: [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=86400" }],
+      })),
     ];
   },
   turbopack: {
