@@ -1,0 +1,462 @@
+/* The new site only: classes come from src/, not from the previous site kept in legacyv2/. */
+@import "tailwindcss" source(none);
+@source "../";
+@source not "./legacyv2";
+
+/* Dark mode is a class on <html>, set before paint by the script in
+   layout.tsx, so the theme switch can override the system setting. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ==========================================================================
+   Adamass tokens, from the Paper page "Home · complete · 15 Dec".
+   One warm family: ink #26251E and its alphas, a white page, faint cream
+   cards. Dark is the live site's dark theme moved to the same warm hue
+   (the Paper board "Home · complete · 15 Dec · dark").
+   Colours are variables, so the dark theme only swaps values.
+   ========================================================================== */
+:root {
+  --ink-rgb: 38 37 30;          /* #26251E */
+  --page: #ffffff;
+  --cream: #fbfaf7;             /* cards, the stage, cells that hold text */
+  --well: #f8f6f2;              /* recessed: tab wells, chips inside a card */
+  --chip: #ebeae5;              /* the service tag */
+  --raised: #ffffff;            /* white buttons, plates */
+  --lift: #ffffff;              /* a cell that stands out: NDA tile, AWS answer */
+  --note: #fbfaf7;              /* paper under the cells that ask for something */
+  --paper-tile: url(/img/texture-paper.png);
+  --panel: #ffffff;             /* the case window and the brief */
+  --tab-on: #ffffff;            /* the selected tab in a well */
+  --body: #3f3d39;              /* long copy inside the case window */
+  --signal: #2f6fb0;            /* the one accent */
+  --mark-ink: #8e8c87;          /* the + where a rail meets a rule */
+  --sheet: #fbfbf9;             /* the isometric code sheets */
+  --sheet-edge: #efeeea;
+  --ring: rgb(38 37 30 / 0.08);
+  --drop: rgb(38 37 30 / 0.04);
+  --drawing: none;              /* isometric drawings */
+  --tooth: 0.5;                 /* paper texture strength on coloured cards */
+  color-scheme: light;
+}
+.dark {
+  --ink-rgb: 242 241 238;       /* #F2F1EE */
+  --page: #100f0e;
+  --cream: #191816;
+  --well: #21201e;
+  --chip: #292825;
+  --raised: #21201e;
+  --lift: #292825;
+  --note: #292825;
+  --paper-tile: url(/img/texture-paper-dark.png);
+  --panel: #191816;
+  --tab-on: #292825;
+  --body: #c8c6c2;
+  --signal: #6f9fd8;
+  --mark-ink: #726f6b;
+  --sheet: #191816;
+  --sheet-edge: #21201e;
+  --ring: rgb(255 255 255 / 0.1);
+  --drop: rgb(0 0 0 / 0.4);
+  /* the live site's own rule for its line drawings */
+  --drawing: invert(0.9) hue-rotate(180deg);
+  --tooth: 0.5;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --font-sans: var(--font-geist-sans), "Geist", system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), "Geist Mono", ui-monospace, monospace;
+
+  --color-page: var(--page);
+  --color-cream: var(--cream);
+  --color-well: var(--well);
+  --color-chip: var(--chip);
+  --color-raised: var(--raised);
+  --color-lift: var(--lift);
+  --color-panel: var(--panel);
+  --color-tab-on: var(--tab-on);
+  --color-body: var(--body);
+  --color-signal: var(--signal);
+  --color-ink: rgb(var(--ink-rgb));
+  --color-muted: rgb(var(--ink-rgb) / 0.6);     /* copy: #26251E99 */
+  --color-faint: rgb(var(--ink-rgb) / 0.4);     /* a title's second line: #26251E66 */
+  --color-line: rgb(var(--ink-rgb) / 0.1);
+  --color-mark: var(--mark);
+  /* The layout line follows the surface it sits on (see Layout lines) */
+  --color-rule: var(--rule);
+  --color-rule-soft: var(--rule-soft);
+
+  --shadow-edge: 0 0 0 1px var(--ring), 0 2px 2px var(--drop);
+  --shadow-ring: 0 0 0 var(--hair) rgb(var(--ink-rgb) / 0.16), 0 1px 2px var(--drop);
+  --shadow-modal: 0 0 0 1px var(--ring), 0 2px 2px var(--drop), 0 48px 96px -32px rgb(20 18 11 / 0.5);
+}
+
+@theme {
+  /* The night band looks the same in both themes */
+  --color-night: #14120b;
+  --color-night-fg: #edecec;
+  --color-night-muted: #a3a098;
+  --color-night-signal: #8eb8e6;
+
+  /* Type: fluid headings from the previous site, Paper's sizes at 1440 */
+  --text-hero: clamp(36px, 3.9vw, 56px);
+  --text-hero--line-height: 1.054;
+  --text-hero--letter-spacing: -0.034em;
+  --text-section: clamp(30px, 2.92vw, 42px);
+  --text-section--line-height: 1.072;
+  --text-section--letter-spacing: -0.03em;
+  --text-sub: clamp(22px, 1.8vw, 26px);
+  --text-sub--line-height: 1.19;
+  --text-sub--letter-spacing: -0.022em;
+  --text-plate: 18px;
+  --text-plate--line-height: 24px;
+  --text-plate--letter-spacing: -0.014em;
+  --text-lead: 15px;
+  --text-lead--line-height: 24px;
+  --text-body: 16px;
+  --text-body--line-height: 26px;
+  --text-small: 14px;
+  --text-small--line-height: 22px;
+  --text-note: 13px;
+  --text-note--line-height: 20px;
+  --text-meta: 12px;
+  --text-meta--line-height: 18px;
+  --text-micro: 11px;
+  --text-micro--line-height: 16px;
+
+  --radius-card: 12px;
+  --radius-tag: 6px;
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* ---- Base ---- */
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+  background: var(--page);
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+body {
+  background: var(--page);
+  color: rgb(var(--ink-rgb));
+  font-family: var(--font-geist-sans), "Geist", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+::selection { background: color-mix(in srgb, var(--signal) 20%, transparent); }
+:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
+.on-night :focus-visible { outline-color: #8eb8e6; }
+
+/* Page container: 1520px of content, the gutter grows from 20 to 40px */
+@utility wrap {
+  width: 100%;
+  padding-inline: var(--gutter);
+}
+@utility inset-x { padding-inline: var(--inset); }
+@utility sec-y { padding-block: var(--sec); }
+
+/* ---- Buttons: Paper's solid and white recipes. Dark turns the solid one light. ---- */
+@layer components {
+  .btn-solid {
+    color: #fff;
+    background-image: linear-gradient(180deg, #36352e, #26251e);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12), 0 0 0 1px #26251e, 0 2px 2px rgb(38 37 30 / 0.12);
+  }
+  .dark .btn-solid {
+    color: #100f0e;
+    background-image: linear-gradient(180deg, #ffffff, #e9e7e3);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.6), 0 0 0 1px #f2f1ee, 0 2px 2px rgb(0 0 0 / 0.4);
+  }
+  .btn-white {
+    color: rgb(var(--ink-rgb));
+    background-color: var(--raised);
+    box-shadow: 0 0 0 1px var(--ring), 0 2px 2px var(--drop);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .btn-white:hover { background-color: var(--well); }
+    .dark .btn-white:hover { background-color: #292825; }
+  }
+  /* The night band keeps its colours in both themes */
+  .btn-night-white,
+  .dark .btn-night-white {
+    color: #26251e;
+    background-color: #fff;
+    background-image: none;
+    box-shadow: 0 0 0 1px rgb(38 37 30 / 0.08), 0 2px 2px rgb(38 37 30 / 0.04);
+  }
+  .btn-night-solid,
+  .dark .btn-night-solid {
+    color: #fff;
+    background-image: linear-gradient(180deg, #36352e, #26251e);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12), 0 0 0 1px #26251e, 0 2px 2px rgb(0 0 0 / 0.3);
+  }
+}
+
+/* ---- Press feedback for anything pressable ---- */
+@utility press {
+  transition: transform 160ms var(--ease-out);
+  &:active { transform: scale(0.97); }
+}
+
+/* ---- Paper: tooth on coloured cards only (white cards, the page, paintings
+   and the timeline stay plain). A cream wash halves the tile; dark hides it. ---- */
+@utility paper {
+  position: relative;
+  isolation: isolate;
+  background-color: var(--paper-surface, var(--cream));
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    background: var(--paper-tile) 50% / 405px 405px;
+    opacity: var(--tooth);
+  }
+}
+
+/* ---- Line drawings follow the theme, as on the live site ---- */
+/* color-scheme: light stops Chrome painting an opaque backdrop behind the
+   embedded SVG in dark mode (it did, because the page is dark and the SVG is not) */
+.drawing { filter: var(--drawing); color-scheme: light; }
+
+/* A paper cell on the lighter surface (brief, questions, the NDA cover) */
+@utility paper-note { --paper-surface: var(--note); }
+
+/* ---- Two-tone headings: each line wraps balanced ---- */
+.two-tone > span { display: block; text-wrap: balance; }
+
+/* ==========================================================================
+   Layout lines: the frame that defines the page (DESIGN.md §3 and Paper's
+   "Lines and crosses · one system"). Two strengths:
+   --rule       frame: the rails and the rule on top of each section (14 %)
+   --rule-soft  inner: lines between cells (10 %)
+   .band   a section with a full-width hairline rule on top
+   .frame  the content column: a hairline rail on each side; with .marks, a +
+           where each rail meets the band's rule. .frame-end closes the rails.
+   Every + is 10.5px with hairline arms laid exactly on the lines (on a
+   1x screen 11px with 1px arms; see --hair). None on the nav.
+   ========================================================================== */
+html {
+  /* Tuned on a 2x screen, where a line is half a pixel. A screen that can only
+     draw a whole pixel (most 1x and 1.25x monitors) gets the same amount of ink:
+     --hair-k is 0.5 / the drawn width, so a line twice as wide is half as dark. */
+  --rule: rgb(var(--ink-rgb) / calc(0.14 * var(--hair-k)));
+  --rule-soft: rgb(var(--ink-rgb) / calc(0.1 * var(--hair-k)));
+  --mark: color-mix(in srgb, var(--mark-ink) calc(var(--hair-k) * 100%), transparent);
+  --mark-day: var(--mark);
+  /* One hairline for every line, ring and cross: 0.5px is one device pixel on
+     a 2x screen; on a 1x screen a whole pixel, so nothing is drawn half-grey */
+  --hair: 0.5px;
+  --hair-k: 1;
+  --mark-size: calc(10px + var(--hair));
+  --mark-at: calc((var(--mark-size) + var(--hair)) / -2);
+  /* Gutters and insets in whole pixels: the page never centres on half a pixel.
+     100% is the section's width, so the rails sit at the same x everywhere. */
+  --gutter: max(round(down, clamp(20px, 2.78vw, 40px), 1px), round(down, calc((100% - 1520px) / 2), 1px));
+  --inset: round(down, clamp(16px, 2.22vw, 32px), 1px);
+  /* One section rhythm: under every rule, under every head, after the last line */
+  --sec: 64px;
+}
+.on-night,
+[data-tone="night"] {
+  --rule: rgb(255 255 255 / calc(0.14 * var(--hair-k)));
+  --rule-soft: rgb(255 255 255 / calc(0.1 * var(--hair-k)));
+  --mark: rgb(255 255 255 / calc(0.5 * var(--hair-k)));
+}
+.band { border-top: var(--hair) solid var(--rule); }
+.frame {
+  position: relative;
+  border-inline: var(--hair) solid var(--rule);
+}
+.frame.marks::before,
+.frame.marks::after,
+.frame-end::before,
+.frame-end::after {
+  content: "";
+  position: absolute;
+  top: var(--mark-at);
+  z-index: 3;
+  width: var(--mark-size);
+  height: var(--mark-size);
+  pointer-events: none;
+  background:
+    linear-gradient(var(--mark), var(--mark)) center / var(--hair) 100% no-repeat,
+    linear-gradient(var(--mark), var(--mark)) center / 100% var(--hair) no-repeat;
+}
+/* Where a light section meets the night band, the arm reaching up keeps the
+   day colour, so the + stays whole on both grounds */
+.frame.marks.split::before,
+.frame.marks.split::after {
+  background:
+    linear-gradient(var(--mark-day), var(--mark-day)) top / var(--hair) calc(50% - var(--hair) / 2) no-repeat,
+    linear-gradient(var(--mark), var(--mark)) bottom / var(--hair) calc(50% + var(--hair) / 2) no-repeat,
+    linear-gradient(var(--mark), var(--mark)) center / 100% var(--hair) no-repeat;
+}
+.frame.marks::before,
+.frame-end::before { left: var(--mark-at); }
+.frame.marks::after,
+.frame-end::after { right: var(--mark-at); }
+.frame-end { position: absolute; inset: 0; pointer-events: none; }
+.frame-end::before,
+.frame-end::after { top: auto; bottom: var(--mark-at); }
+
+@media (max-resolution: 1.5dppx) {
+  html { --hair: 1px; --hair-k: 0.5; }
+}
+
+/* ==========================================================================
+   Client logos on the hero: each place swaps its logo with a blurred
+   crossfade. The leaving logo goes up and out fast; the next one rises in a
+   little later and slower, so the two never read as separate objects.
+   ========================================================================== */
+.logo-swap {
+  opacity: 0;
+  filter: brightness(0) invert(1) blur(6px);
+  transform: translateY(6px);
+  transition: none;
+}
+.logo-swap[data-state="in"] {
+  opacity: 0.92;
+  filter: brightness(0) invert(1) blur(0);
+  transform: none;
+  transition: opacity 640ms var(--ease-out), filter 640ms var(--ease-out), transform 640ms var(--ease-out);
+  transition-delay: calc(var(--d) + 90ms);
+}
+.logo-swap[data-state="out"] {
+  opacity: 0;
+  filter: brightness(0) invert(1) blur(6px);
+  transform: translateY(-6px);
+  transition: opacity 360ms var(--ease-out), filter 360ms var(--ease-out), transform 360ms var(--ease-out);
+  transition-delay: var(--d);
+}
+@media (prefers-reduced-motion: reduce) {
+  .logo-swap, .logo-swap[data-state] { filter: brightness(0) invert(1); transform: none; }
+}
+
+/* ==========================================================================
+   Night sky band: one painting behind How we work, Contact and the footer.
+   Paper's warm veil: dark at the top, thin over Contact, deeper under the
+   footer. The band looks the same in both themes.
+   ========================================================================== */
+.night-band {
+  position: relative;
+  isolation: isolate;
+  background-color: var(--color-night);
+  color: var(--color-night-fg);
+}
+.night-band::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(180deg,
+    rgb(20 18 11 / 0.95) 0%,
+    rgb(20 18 11 / 0.91) 28%,
+    rgb(20 18 11 / 0.8) 48%,
+    rgb(20 18 11 / 0.5) 62%,
+    rgb(20 18 11 / 0.4) 74%,
+    rgb(20 18 11 / 0.5) 86%,
+    rgb(20 18 11 / 0.72) 100%);
+}
+
+/* ---- Painting drift: slow, decorative, off for reduced motion ---- */
+@keyframes drift {
+  from { transform: scale(1.06) translate3d(-1.2%, 0, 0); }
+  to { transform: scale(1.06) translate3d(1.2%, 0, 0); }
+}
+.drift { animation: drift 40s var(--ease-in-out) infinite alternate; }
+@media (prefers-reduced-motion: reduce) {
+  .drift { animation: none; transform: scale(1.02); }
+}
+
+/* ---- Live dot ---- */
+@keyframes live {
+  0%, 100% { box-shadow: 0 0 0 0 rgb(142 184 230 / 0.4); }
+  50% { box-shadow: 0 0 0 4px rgb(142 184 230 / 0); }
+}
+.live-dot { animation: live 2.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .live-dot { animation: none; }
+}
+
+/* ---- Dialogs (case window, brief): native <dialog> ---- */
+.case-dialog {
+  outline: none; /* the window takes focus when it opens; it is not a control */
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  max-width: min(1200px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  overflow: visible;
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 240ms var(--ease-out),
+    transform 320ms var(--ease-drawer),
+    overlay 320ms allow-discrete,
+    display 320ms allow-discrete;
+}
+.case-dialog:not([open]) { opacity: 0; transform: scale(0.97) translateY(8px); }
+@starting-style {
+  .case-dialog[open] { opacity: 0; transform: scale(0.97) translateY(8px); }
+}
+.case-dialog::backdrop {
+  background: rgb(20 18 11 / 0.46);
+  backdrop-filter: blur(6px);
+  opacity: 1;
+  transition: opacity 240ms var(--ease-out), overlay 320ms allow-discrete, display 320ms allow-discrete;
+}
+.case-dialog:not([open])::backdrop { opacity: 0; }
+@starting-style {
+  .case-dialog[open]::backdrop { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .case-dialog, .case-dialog:not([open]) { transform: none; }
+  @starting-style { .case-dialog[open] { transform: none; } }
+}
+html:has(dialog[open]) { overflow: hidden; }
+
+/* ---- Native disclosure (Questions) ---- */
+details > summary { list-style: none; }
+details > summary::-webkit-details-marker { display: none; }
+details .toggle { transition: transform 200ms var(--ease-out), background-color 200ms ease, color 200ms ease, box-shadow 200ms ease; }
+details[open] .toggle { transform: rotate(45deg); }
+details::details-content {
+  block-size: 0;
+  overflow: clip;
+  transition: block-size 280ms var(--ease-out), content-visibility 280ms allow-discrete;
+}
+details[open]::details-content { block-size: auto; }
+@supports (interpolate-size: allow-keywords) {
+  :root { interpolate-size: allow-keywords; }
+}
+@media (prefers-reduced-motion: reduce) {
+  details::details-content { transition: none; }
+}
+
+/* A drawing that replaces another blurs in (no movement) */
+@keyframes art-in {
+  from { opacity: 0; filter: var(--drawing) blur(4px); }
+  to { filter: var(--drawing); }
+}
+.art-in { animation: art-in 320ms var(--ease-out); }
+@media (prefers-reduced-motion: reduce) {
+  .art-in { animation-duration: 160ms; }
+}
+
+/* A panel that swaps in place (tabs): a short fade, no travel */
+@keyframes swap-in {
+  from { opacity: 0; filter: blur(2px); }
+}
+.swap-in { animation: swap-in 200ms var(--ease-out); }
+@media (prefers-reduced-motion: reduce) {
+  .swap-in { animation-name: none; }
+}

@@ -12,9 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
-    // Design inputs, not app code.
-    "design/**",
-    "design-system/**",
+    // The previous site's design inputs, not app code.
+    "legacyv2/design/**",
+    "legacyv2/design-system/**",
   ]),
 ]);
 
